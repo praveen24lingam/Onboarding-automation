@@ -78,7 +78,7 @@ export function LoginForm() {
           </p>
         </div>
 
-        <Card shadow="lg">
+        <Card>
           <CardHeader>
             <CardTitle>Sign In</CardTitle>
           </CardHeader>

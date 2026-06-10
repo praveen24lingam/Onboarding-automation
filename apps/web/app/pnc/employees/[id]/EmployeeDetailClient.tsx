@@ -89,7 +89,7 @@ export default function EmployeeDetailClient({ id }: { id: string }) {
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={openEdit}>Edit Profile</Button>
           <Button variant="ghost" onClick={openAssign}>Reassign Manager/Buddy</Button>
-          <Button variant="danger" onClick={() => setConfirmOpen(true)}>Deactivate Employee</Button>
+          <Button variant="red" onClick={() => setConfirmOpen(true)}>Deactivate Employee</Button>
         </div>
       </div>
 
@@ -183,7 +183,7 @@ export default function EmployeeDetailClient({ id }: { id: string }) {
                       {gate.status === 'PENDING' && (
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => reviewGate.mutate({ id: gate.id, status: 'APPROVED' })}>Approve Gate</Button>
-                          <Button size="sm" variant="danger" onClick={() => reviewGate.mutate({ id: gate.id, status: 'REJECTED', notes: 'Rejected from PNC detail' })}>Reject</Button>
+                          <Button size="sm" variant="red" onClick={() => reviewGate.mutate({ id: gate.id, status: 'REJECTED', notes: 'Rejected from PNC detail' })}>Reject</Button>
                         </div>
                       )}
                     </div>
@@ -196,7 +196,7 @@ export default function EmployeeDetailClient({ id }: { id: string }) {
         </Card>
       </div>
 
-      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Deactivate employee" footer={<div className="flex justify-end gap-3"><Button variant="ghost" onClick={() => setConfirmOpen(false)}>Cancel</Button><Button variant="danger" loading={deactivate.isPending} onClick={handleDeactivate}>Deactivate</Button></div>}>
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Deactivate employee" footer={<div className="flex justify-end gap-3"><Button variant="ghost" onClick={() => setConfirmOpen(false)}>Cancel</Button><Button variant="red" loading={deactivate.isPending} onClick={handleDeactivate}>Deactivate</Button></div>}>
         <p className="font-bold">This will archive the employee journey. This action can affect reporting and active task views.</p>
       </Modal>
       <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Edit profile" footer={<div className="flex justify-end gap-3"><Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button><Button loading={updateEmployee.isPending} onClick={async () => { await updateEmployee.mutateAsync(editForm); setEditOpen(false) }}>Save</Button></div>}>

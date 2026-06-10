@@ -1,19 +1,25 @@
-'use client'
-
 import { cn } from '@/lib/utils'
 
-export type BadgeProps = { variant?: 'success' | 'warning' | 'error' | 'info' | 'default' | 'muted' | 'accent' | 'danger'; size?: 'sm' | 'md'; className?: string; children: React.ReactNode }
+type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'violet'
 
-export function Badge({ variant = 'default', size = 'md', className, children }: BadgeProps) {
-  const styles = {
-    success: 'bg-green-600 text-white border-green-800',
-    warning: 'bg-yellow-400 text-black border-yellow-600',
-    error: 'bg-swiss-accent text-white border-swiss-accent',
-    danger: 'bg-swiss-accent text-white border-swiss-accent',
-    info: 'bg-blue-600 text-white border-blue-800',
-    muted: 'bg-swiss-muted text-swiss-black border-swiss-black',
-    accent: 'bg-swiss-accent text-white border-swiss-accent',
-    default: 'bg-swiss-muted text-swiss-black border-swiss-black',
-  }[variant]
-  return <span className={cn('inline-flex items-center border-2 px-2 py-1 font-extrabold uppercase tracking-widest', size === 'sm' && 'text-[10px]', size === 'md' && 'text-xs', styles, className)}>{children}</span>
+const variants: Record<BadgeVariant, string> = {
+  default: 'bg-gray-100 text-gray-600',
+  success: 'bg-emerald-50 text-emerald-700',
+  warning: 'bg-amber-50 text-amber-700',
+  error:   'bg-red-50 text-red-600',
+  info:    'bg-blue-50 text-blue-700',
+  violet:  'bg-indigo-50 text-indigo-700',
+}
+
+export function Badge({ variant = 'default', className, children }: {
+  variant?: BadgeVariant; className?: string; children: React.ReactNode
+}) {
+  return (
+    <span className={cn(
+      'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
+      variants[variant], className
+    )}>
+      {children}
+    </span>
+  )
 }

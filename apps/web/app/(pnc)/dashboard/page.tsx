@@ -13,7 +13,7 @@ import {
 
 export default function DashboardPage() {
   const { stats, loading: statsLoading } = useGetDashboardStats()
-  const { urgent, loading: urgentLoading } = useGetUrgentAlerts()
+  const { urgent } = useGetUrgentAlerts()
   const { onboarding, loading: onboardingLoading } = useGetActiveOnboarding()
 
   return (
@@ -51,7 +51,7 @@ export default function DashboardPage() {
         <StatCard
           title="Pending Reviews"
           value={stats?.pendingReviewCount}
-          color="orange"
+          color="yellow"
           loading={statsLoading}
         />
       </div>

@@ -1,77 +1,58 @@
 'use client'
-
 import { ButtonHTMLAttributes, forwardRef } from 'react'
 import { cn } from '@/lib/utils'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'red' | 'violet' | 'yellow'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   loading?: boolean
   fullWidth?: boolean
 }
 
-const variantStyles: Record<ButtonVariant, string> = {
-  primary:
-    'bg-swiss-black text-swiss-white border-swiss-black shadow-md hover:shadow-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-  secondary:
-    'bg-swiss-white text-swiss-black border-swiss-black hover:bg-swiss-muted',
-  accent:
-    'bg-swiss-accent text-swiss-white border-swiss-black shadow-md hover:shadow-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-  ghost:
-    'bg-transparent text-swiss-black border-transparent hover:border-swiss-black hover:bg-swiss-muted',
-  danger:
-    'bg-swiss-white text-swiss-accent border-swiss-accent hover:bg-swiss-accent hover:text-swiss-white',
+const variants: Record<ButtonVariant, string> = {
+  primary:   'bg-indigo-500 text-white border-transparent hover:bg-indigo-600 shadow-xs',
+  secondary: 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 shadow-xs',
+  ghost:     'bg-transparent text-gray-600 border-transparent hover:bg-gray-100',
+  danger:    'bg-red-500 text-white border-transparent hover:bg-red-600 shadow-xs',
+  success:   'bg-emerald-500 text-white border-transparent hover:bg-emerald-600 shadow-xs',
+  red:       'bg-red-500 text-white border-transparent hover:bg-red-600 shadow-xs',
+  violet:    'bg-indigo-500 text-white border-transparent hover:bg-indigo-600 shadow-xs',
+  yellow:    'bg-amber-500 text-white border-transparent hover:bg-amber-600 shadow-xs',
 }
 
-const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1 text-xs',
-  md: 'px-6 py-3 text-sm',
-  lg: 'px-8 py-4 text-base',
+const sizes: Record<ButtonSize, string> = {
+  xs: 'h-7  px-2.5 text-xs  gap-1',
+  sm: 'h-8  px-3   text-sm  gap-1.5',
+  md: 'h-9  px-4   text-sm  gap-2',
+  lg: 'h-11 px-5   text-base gap-2',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      variant = 'primary',
-      size = 'md',
-      loading = false,
-      fullWidth = false,
-      disabled,
-      className,
-      children,
-      ...props
-    },
-    ref,
-  ) => {
-    return (
-      <button
-        ref={ref}
-        disabled={disabled || loading}
-        aria-busy={loading}
-        className={cn(
-          'inline-flex items-center justify-center gap-2 border-2 font-extrabold uppercase tracking-wider transition-all duration-150',
-          'focus-visible:outline focus-visible:outline-4 focus-visible:outline-swiss-accent focus-visible:outline-offset-2',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          variantStyles[variant],
-          sizeStyles[size],
-          fullWidth && 'w-full',
-          className,
-        )}
-        {...props}
-      >
-        {loading && (
-          <span
-            className="inline-block h-4 w-4 animate-spin border-2 border-current border-t-transparent"
-            aria-hidden="true"
-          />
-        )}
-        {children}
-      </button>
-    )
-  },
+  ({ variant = 'primary', size = 'md', loading, fullWidth, disabled, className, children, ...props }, ref) => (
+    <button
+      ref={ref}
+      disabled={disabled || loading}
+      className={cn(
+        'inline-flex items-center justify-center font-medium rounded-lg border transition-colors duration-150 cursor-pointer',
+        'disabled:opacity-50 disabled:cursor-not-allowed',
+        'focus-visible:outline-2 focus-visible:outline-indigo-500 focus-visible:outline-offset-2',
+        variants[variant], sizes[size],
+        fullWidth && 'w-full',
+        className,
+      )}
+      {...props}
+    >
+      {loading && (
+        <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+      )}
+      {children}
+    </button>
+  )
 )
-
 Button.displayName = 'Button'

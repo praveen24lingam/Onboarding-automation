@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { Table } from '@/components/ui/Table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { useCreateUser, useDeactivateUser, useGetUsers } from '@/lib/hooks/useUsers'
 import { useGetAdminJobs, useRetryAdminJob } from '@/lib/hooks/useAdminJobs'
@@ -66,16 +66,26 @@ function UserManagement() {
         </CardBody>
       </Card>
       {isPending ? <p className="font-black uppercase">Loading users...</p> : (
-        <Table
-          data={users}
-          keyExtractor={(user) => user.id}
-          columns={[
-            { key: 'name', header: 'Name', render: (user) => <span className="font-black uppercase">{user.name}</span> },
-            { key: 'email', header: 'Email', render: (user) => user.email },
-            { key: 'role', header: 'Role', render: (user) => <Badge>{user.role}</Badge> },
-            { key: 'action', header: 'Action', render: (user) => <Button variant="danger" size="sm" loading={deactivate.isPending} onClick={() => window.confirm(`Deactivate ${user.name}?`) && deactivate.mutate(user.id)}>Deactivate</Button> },
-          ]}
-        />
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableHeader>Name</TableHeader>
+              <TableHeader>Email</TableHeader>
+              <TableHeader>Role</TableHeader>
+              <TableHeader>Action</TableHeader>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {users.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell><span className="font-black uppercase">{user.name}</span></TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell><Badge>{user.role}</Badge></TableCell>
+                <TableCell><Button variant="red" size="sm" loading={deactivate.isPending} onClick={() => window.confirm(`Deactivate ${user.name}?`) && deactivate.mutate(user.id)}>Deactivate</Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </div>
   )
@@ -106,17 +116,30 @@ function SystemHealth() {
       <CardHeader>Dead Letter Queue</CardHeader>
       <CardBody>
         {isPending ? <p className="font-black uppercase">Loading jobs...</p> : (
-          <Table
-            data={jobs}
-            keyExtractor={(job) => job.id}
-            emptyMessage="No failed jobs"
-            columns={[
-              { key: 'type', header: 'Type', render: (job) => job.type ?? job.name ?? '-' },
-              { key: 'error', header: 'Error', render: (job) => job.error ?? job.failedReason ?? '-' },
-              { key: 'failedAt', header: 'Failed At', render: (job) => job.failedAt ? new Date(job.failedAt).toLocaleString('en-IN') : '-' },
-              { key: 'action', header: 'Action', render: (job) => <Button size="sm" loading={retry.isPending} onClick={() => retry.mutate(job.id)}>Retry</Button> },
-            ]}
-          />
+          jobs.length === 0 ? (
+            <p className="font-black uppercase text-neo-black/50">No failed jobs</p>
+          ) : (
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader>Type</TableHeader>
+                  <TableHeader>Error</TableHeader>
+                  <TableHeader>Failed At</TableHeader>
+                  <TableHeader>Action</TableHeader>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {jobs.map((job) => (
+                  <TableRow key={job.id}>
+                    <TableCell>{job.type ?? job.name ?? '-'}</TableCell>
+                    <TableCell>{job.error ?? job.failedReason ?? '-'}</TableCell>
+                    <TableCell>{job.failedAt ? new Date(job.failedAt).toLocaleString('en-IN') : '-'}</TableCell>
+                    <TableCell><Button size="sm" loading={retry.isPending} onClick={() => retry.mutate(job.id)}>Retry</Button></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )
         )}
       </CardBody>
     </Card>

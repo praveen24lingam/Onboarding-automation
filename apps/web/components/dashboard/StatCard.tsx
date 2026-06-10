@@ -1,52 +1,45 @@
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+'use client'
 import { cn } from '@/lib/utils'
+import { TrendingUp } from 'lucide-react'
+
+type StatColor = 'violet' | 'green' | 'red' | 'amber' | 'yellow'
+
+const colorMap: Record<StatColor, { bg: string; text: string; badge: string }> = {
+  violet: { bg: 'bg-indigo-50',  text: 'text-indigo-600', badge: 'bg-indigo-100 text-indigo-700' },
+  green:  { bg: 'bg-emerald-50', text: 'text-emerald-600', badge: 'bg-emerald-100 text-emerald-700' },
+  red:    { bg: 'bg-red-50',     text: 'text-red-600',     badge: 'bg-red-100 text-red-700' },
+  amber:  { bg: 'bg-amber-50',   text: 'text-amber-600',   badge: 'bg-amber-100 text-amber-700' },
+  yellow: { bg: 'bg-amber-50',   text: 'text-amber-600',   badge: 'bg-amber-100 text-amber-700' },
+}
 
 interface StatCardProps {
   title: string
   value?: number
-  color: 'violet' | 'green' | 'red' | 'orange'
+  color: StatColor
   loading?: boolean
   onClick?: () => void
 }
 
-const colorMap = {
-  violet: 'bg-violet-600',
-  green: 'bg-emerald-600',
-  red: 'bg-swiss-accent',
-  orange: 'bg-orange-500',
-}
-
-export function StatCard({ title, value, color, loading = false, onClick }: StatCardProps) {
+export function StatCard({ title, value, color, loading, onClick }: StatCardProps) {
+  const c = colorMap[color]
   if (loading) {
-    return (
-      <div className="border-4 border-swiss-black bg-swiss-white p-6 shadow-md h-[180px] flex flex-col justify-between">
-        <LoadingSkeleton variant="title" className="w-1/3" />
-        <LoadingSkeleton variant="text" className="w-2/3 h-12 mt-4" />
-      </div>
-    )
+    return <div className="h-28 rounded-xl border border-gray-200 bg-gray-50 animate-pulse" />
   }
-
   return (
     <div
       onClick={onClick}
       className={cn(
-        'border-4 border-swiss-black bg-swiss-white p-6 relative flex flex-col justify-between select-none min-h-[180px]',
-        'transition-all duration-200 ease-out',
-        onClick ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg' : 'shadow-md',
+        'rounded-xl border border-gray-200 bg-white p-5 shadow-sm',
+        onClick && 'cursor-pointer hover:shadow-md hover:border-gray-300 transition-all duration-150'
       )}
     >
-      {/* Top Accent Strip */}
-      <div className={cn('absolute top-0 left-0 right-0 h-2 border-b-2 border-swiss-black', colorMap[color])} />
-
-      {/* Value */}
-      <div className="text-6xl md:text-7xl lg:text-8xl font-black text-swiss-black mt-2 tracking-tighter leading-none">
-        {value ?? 0}
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">{title}</p>
+        <div className={cn('rounded-lg p-1.5', c.bg)}>
+          <TrendingUp size={14} className={c.text} />
+        </div>
       </div>
-
-      {/* Title */}
-      <div className="text-xs md:text-sm font-extrabold uppercase text-swiss-black tracking-wider border-t-2 border-swiss-black/10 pt-2 mt-4">
-        {title}
-      </div>
+      <p className="text-3xl font-bold text-gray-900">{value ?? '—'}</p>
     </div>
   )
 }

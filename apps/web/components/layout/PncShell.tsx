@@ -14,7 +14,7 @@ export function PncShell({ children }: { children: React.ReactNode }) {
       </div>
       {isSidebarOpen && <button aria-label="Close navigation" className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={closeSidebar} />}
       <div className="md:hidden">
-        <Sidebar open={isSidebarOpen} onClose={closeSidebar} />
+        {isSidebarOpen && <Sidebar />}
       </div>
       <main className="md:pl-64">
         <button

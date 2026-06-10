@@ -43,7 +43,7 @@ export function MagicLinkCallback() {
 
   return (
     <div className="flex min-h-screen items-center justify-center swiss-grid-pattern p-4">
-      <Card shadow="lg" className="w-full max-w-md">
+      <Card className="w-full max-w-md">
         <CardBody className="py-12 text-center">
           {status === 'loading' && (
             <>

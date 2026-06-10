@@ -1,75 +1,46 @@
-import { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export interface TableColumn<T> {
-  key: string
-  header: string
-  render: (row: T) => ReactNode
-  className?: string
-}
-
-export interface TableProps<T> {
-  columns: TableColumn<T>[]
-  data: T[]
-  keyExtractor: (row: T) => string
-  striped?: boolean
-  emptyMessage?: string
-  className?: string
-}
-
-export function Table<T>({
-  columns,
-  data,
-  keyExtractor,
-  striped = true,
-  emptyMessage = 'No data available',
-  className,
-}: TableProps<T>) {
-  if (data.length === 0) {
-    return (
-      <p className="border-2 border-swiss-black bg-swiss-muted px-6 py-8 text-center text-sm font-bold uppercase text-swiss-black/60">
-        {emptyMessage}
-      </p>
-    )
-  }
-
+export function Table({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn('w-full overflow-x-auto border-2 border-swiss-black', className)}>
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b-2 border-swiss-black bg-swiss-black text-swiss-white">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                scope="col"
-                className={cn(
-                  'px-4 py-3 text-xs font-extrabold uppercase tracking-wider',
-                  col.className,
-                )}
-              >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row, index) => (
-            <tr
-              key={keyExtractor(row)}
-              className={cn(
-                'border-b border-swiss-black/20',
-                striped && index % 2 === 1 && 'bg-swiss-muted/50',
-              )}
-            >
-              {columns.map((col) => (
-                <td key={col.key} className={cn('px-4 py-3 text-sm', col.className)}>
-                  {col.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className={cn('w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm', className)}>
+      <table className="w-full text-sm">{children}</table>
     </div>
   )
+}
+
+export function TableHead({ children }: { children: React.ReactNode }) {
+  return <thead className="border-b border-gray-100 bg-gray-50">{children}</thead>
+}
+
+export function TableBody({ children }: { children: React.ReactNode }) {
+  return <tbody className="divide-y divide-gray-100">{children}</tbody>
+}
+
+export function TableRow({ children, className, onClick }: {
+  children: React.ReactNode; className?: string; onClick?: () => void
+}) {
+  return (
+    <tr
+      onClick={onClick}
+      className={cn(
+        'bg-white transition-colors duration-100',
+        onClick && 'cursor-pointer hover:bg-gray-50',
+        className,
+      )}
+    >
+      {children}
+    </tr>
+  )
+}
+
+export function TableHeader({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <th className={cn('px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider', className)}>
+      {children}
+    </th>
+  )
+}
+
+export function TableCell({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <td className={cn('px-4 py-3 text-sm text-gray-700', className)}>{children}</td>
 }

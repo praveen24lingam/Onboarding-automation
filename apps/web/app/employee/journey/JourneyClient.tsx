@@ -37,7 +37,7 @@ export default function JourneyClient() {
                     {tasks.map((task) => (
                       <Link key={task.id} href={`/employee/tasks/${task.task.id}`} className="block border-2 border-swiss-black bg-white p-3 text-black">
                         <span className="font-black uppercase">{task.task.title}</span>
-                        <span className="ml-2"><Badge size="sm">{task.status}</Badge></span>
+                        <span className="ml-2"><Badge>{task.status}</Badge></span>
                         <span className="ml-2 text-xs font-bold">Due {formatDate(task.dueDate)} | {getDaysUntilDue(task.dueDate)} days</span>
                       </Link>
                     ))}

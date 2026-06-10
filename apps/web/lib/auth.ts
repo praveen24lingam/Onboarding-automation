@@ -12,6 +12,9 @@ interface AuthUserResponse {
   accessToken: string
 }
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET
+
 async function fetchAuthUser(
   endpoint: string,
   body: Record<string, string>,
@@ -29,10 +32,14 @@ async function fetchAuthUser(
 
 export const authOptions: NextAuthOptions = {
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || '',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    }),
+    ...(googleClientId && googleClientSecret
+      ? [
+          GoogleProvider({
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          }),
+        ]
+      : []),
     CredentialsProvider({
       id: 'magic-link',
       name: 'Magic Link',

@@ -1,10 +1,12 @@
 import { IsEmail, IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-export enum StaffUserRole {
-  PNC = 'PNC',
-  MANAGER = 'MANAGER',
-  BUDDY = 'BUDDY',
-}
+export const StaffUserRole = {
+  PNC: 'PNC',
+  MANAGER: 'MANAGER',
+  BUDDY: 'BUDDY',
+} as const;
+
+export type StaffUserRole = (typeof StaffUserRole)[keyof typeof StaffUserRole];
 
 export class CreateUserDto {
   @IsEmail()

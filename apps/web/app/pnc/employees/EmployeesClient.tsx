@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { Table } from '@/components/ui/Table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Tab, TabList, Tabs } from '@/components/ui/Tabs'
 import { useGetEmployees } from '@/lib/hooks/useEmployees'
 import { daysFromNow, formatDate, getStageName } from '@/lib/utils'
@@ -73,21 +73,38 @@ export default function EmployeesClient() {
       {isPending ? (
         <Card><CardBody><p className="font-black uppercase">Loading employees...</p></CardBody></Card>
       ) : (
-        <Table
-          data={employees}
-          keyExtractor={(employee) => employee.id}
-          emptyMessage="No employees found"
-          columns={[
-            { key: 'avatar', header: 'Avatar', render: (employee) => <div className="flex h-10 w-10 items-center justify-center border-4 border-swiss-black bg-yellow-400 font-black">{employee.user?.name?.slice(0, 1) ?? '?'}</div> },
-            { key: 'name', header: 'Name', render: (employee) => <Link className="font-black uppercase hover:text-swiss-accent" href={`/pnc/employees/${employee.id}`}>{employee.user?.name}</Link> },
-            { key: 'email', header: 'Email', render: (employee) => employee.user?.email },
-            { key: 'stage', header: 'Stage', render: (employee) => <Badge>{getStageName(employee.currentStage)}</Badge> },
-            { key: 'status', header: 'Status', render: (employee) => <Badge variant={employee.status === 'DELAYED' || employee.status === 'BLOCKED' ? 'error' : employee.status === 'AT_RISK' ? 'warning' : 'success'}>{employee.status}</Badge> },
-            { key: 'doj', header: 'DOJ', render: (employee) => formatDate(employee.dateOfJoining) },
-            { key: 'days', header: 'Days', render: (employee) => `${Math.abs(daysFromNow(employee.dateOfJoining))} days` },
-            { key: 'action', header: 'Action', render: (employee) => <Link className="font-black uppercase text-swiss-accent" href={`/pnc/employees/${employee.id}`}>View</Link> },
-          ]}
-        />
+        employees.length === 0 ? (
+          <Card><CardBody><p className="font-black uppercase">No employees found</p></CardBody></Card>
+        ) : (
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Avatar</TableHeader>
+                <TableHeader>Name</TableHeader>
+                <TableHeader>Email</TableHeader>
+                <TableHeader>Stage</TableHeader>
+                <TableHeader>Status</TableHeader>
+                <TableHeader>DOJ</TableHeader>
+                <TableHeader>Days</TableHeader>
+                <TableHeader>Action</TableHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {employees.map((employee) => (
+                <TableRow key={employee.id}>
+                  <TableCell><div className="flex h-10 w-10 items-center justify-center border-4 border-neo-black bg-neo-yellow font-black">{employee.user?.name?.slice(0, 1) ?? '?'}</div></TableCell>
+                  <TableCell><Link className="font-black uppercase hover:text-neo-red" href={`/pnc/employees/${employee.id}`}>{employee.user?.name}</Link></TableCell>
+                  <TableCell>{employee.user?.email}</TableCell>
+                  <TableCell><Badge>{getStageName(employee.currentStage)}</Badge></TableCell>
+                  <TableCell><Badge variant={employee.status === 'DELAYED' || employee.status === 'BLOCKED' ? 'error' : employee.status === 'AT_RISK' ? 'warning' : 'success'}>{employee.status}</Badge></TableCell>
+                  <TableCell>{formatDate(employee.dateOfJoining)}</TableCell>
+                  <TableCell>{Math.abs(daysFromNow(employee.dateOfJoining))} days</TableCell>
+                  <TableCell><Link className="font-black uppercase text-neo-red" href={`/pnc/employees/${employee.id}`}>View</Link></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )
       )}
 
       <div className="flex items-center justify-between">

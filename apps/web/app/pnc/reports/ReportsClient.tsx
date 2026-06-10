@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { Table } from '@/components/ui/Table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Tab, TabList, Tabs } from '@/components/ui/Tabs'
 import { downloadReportCsv, ReportType, useGetReport } from '@/lib/hooks/useReports'
 import { unwrapList, unwrapMeta } from '@/lib/response'
@@ -49,19 +49,34 @@ export default function ReportsClient() {
       {isPending ? (
         <Card><CardBody><p className="font-black uppercase">Loading report...</p></CardBody></Card>
       ) : (
-        <Table
-          data={rows}
-          keyExtractor={(row) => row.id}
-          emptyMessage="No report rows found"
-          columns={[
-            { key: 'name', header: 'Name', render: (row) => row.user?.name ?? row.name ?? '-' },
-            { key: 'email', header: 'Email', render: (row) => row.user?.email ?? row.email ?? '-' },
-            { key: 'department', header: 'Department', render: (row) => row.department ?? '-' },
-            { key: 'stage', header: 'Stage', render: (row) => row.currentStage ?? row.stage ?? '-' },
-            { key: 'status', header: 'Status', render: (row) => row.status ?? '-' },
-            { key: 'date', header: 'Date', render: (row) => row.dateOfJoining ? new Date(row.dateOfJoining).toLocaleDateString('en-IN') : '-' },
-          ]}
-        />
+        rows.length === 0 ? (
+          <Card><CardBody><p className="font-black uppercase">No report rows found</p></CardBody></Card>
+        ) : (
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Name</TableHeader>
+                <TableHeader>Email</TableHeader>
+                <TableHeader>Department</TableHeader>
+                <TableHeader>Stage</TableHeader>
+                <TableHeader>Status</TableHeader>
+                <TableHeader>Date</TableHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((row, index) => (
+                <TableRow key={row.id ?? index}>
+                  <TableCell>{row.user?.name ?? row.name ?? '-'}</TableCell>
+                  <TableCell>{row.user?.email ?? row.email ?? '-'}</TableCell>
+                  <TableCell>{row.department ?? '-'}</TableCell>
+                  <TableCell>{row.currentStage ?? row.stage ?? '-'}</TableCell>
+                  <TableCell>{row.status ?? '-'}</TableCell>
+                  <TableCell>{row.dateOfJoining ? new Date(row.dateOfJoining).toLocaleDateString('en-IN') : '-'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )
       )}
       <p className="text-xs font-black uppercase">Total rows: {meta.total ?? rows.length}</p>
     </div>

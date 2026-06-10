@@ -2,8 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { Table } from '@/components/ui/Table'
-import { Badge, BadgeProps } from '@/components/ui/Badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -92,12 +92,12 @@ export function ActiveOnboardingTable({ data = [], loading = false }: ActiveOnbo
   }, [processedData, currentPage])
 
   // Badge mapping helper functions
-  const getStageBadgeVariant = (stage: OnboardingStage): BadgeProps['variant'] => {
+  const getStageBadgeVariant = (stage: OnboardingStage): 'default' | 'success' | 'warning' | 'error' | 'violet' | 'info' => {
     switch (stage) {
       case OnboardingStage.PRE_BOARDING:
-        return 'muted'
+        return 'default'
       case OnboardingStage.JOINING_DAY:
-        return 'accent'
+        return 'violet'
       case OnboardingStage.WARM_ONBOARDING:
         return 'default'
       case OnboardingStage.INDUCTION_CHALLENGE:
@@ -105,100 +105,24 @@ export function ActiveOnboardingTable({ data = [], loading = false }: ActiveOnbo
       case OnboardingStage.COMPLETED:
         return 'success'
       default:
-        return 'muted'
+        return 'default'
     }
   }
 
-  const getStatusBadgeVariant = (status: EmployeeStatus): BadgeProps['variant'] => {
+  const getStatusBadgeVariant = (status: EmployeeStatus): 'default' | 'success' | 'warning' | 'error' | 'violet' | 'info' => {
     switch (status) {
       case EmployeeStatus.ON_TRACK:
         return 'success'
       case EmployeeStatus.AT_RISK:
         return 'warning'
       case EmployeeStatus.DELAYED:
-        return 'danger'
+        return 'error'
       case EmployeeStatus.BLOCKED:
         return 'default'
       default:
-        return 'muted'
+        return 'default'
     }
   }
-
-  // Columns specification for Table component
-  const columns = [
-    {
-      key: 'name',
-      header: 'Name',
-      render: (row: ActiveOnboarding) => (
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center border-2 border-swiss-black bg-swiss-muted text-xs font-black uppercase">
-            {row.name.charAt(0)}
-          </div>
-          <div>
-            <Link
-              href={`/pnc/employees/${row.id}`}
-              className="font-bold text-swiss-black hover:text-swiss-accent hover:underline leading-none block"
-            >
-              {row.name}
-            </Link>
-            <span className="text-xs text-swiss-black/50 block mt-0.5">{row.email}</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'dateOfJoining',
-      header: 'DOJ',
-      render: (row: ActiveOnboarding) => {
-        const dateObj = new Date(row.dateOfJoining)
-        return (
-          <span className="font-semibold text-swiss-black/80">
-            {dateObj.toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}
-          </span>
-        )
-      },
-    },
-    {
-      key: 'stage',
-      header: 'Stage',
-      render: (row: ActiveOnboarding) => (
-        <Badge variant={getStageBadgeVariant(row.stage)} className="text-[10px]">
-          {row.stage.replace('_', ' ')}
-        </Badge>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (row: ActiveOnboarding) => (
-        <Badge variant={getStatusBadgeVariant(row.status)} className="text-[10px]">
-          {row.status.replace('_', ' ')}
-        </Badge>
-      ),
-    },
-    {
-      key: 'daysInStage',
-      header: 'Days in Stage',
-      render: (row: ActiveOnboarding) => (
-        <span className="font-mono font-bold text-swiss-black/80">{row.daysInStage}d</span>
-      ),
-    },
-    {
-      key: 'action',
-      header: 'Action',
-      render: (row: ActiveOnboarding) => (
-        <Link href={`/pnc/employees/${row.id}`} passHref>
-          <Button variant="secondary" size="sm" className="h-8 py-0 px-3 border-2">
-            View
-          </Button>
-        </Link>
-      ),
-    },
-  ]
 
   if (loading) {
     return (
@@ -322,13 +246,52 @@ export function ActiveOnboardingTable({ data = [], loading = false }: ActiveOnbo
       </div>
 
       {/* Main Table */}
-      <Table
-        columns={columns}
-        data={paginatedData}
-        keyExtractor={(row) => row.id}
-        striped
-        emptyMessage="No matching onboardings found"
-      />
+      {paginatedData.length === 0 ? (
+        <p className="border-4 border-neo-black bg-neo-cream p-6 text-center text-sm font-black uppercase text-neo-black/60">
+          No matching onboardings found
+        </p>
+      ) : (
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableHeader>Name</TableHeader>
+              <TableHeader>DOJ</TableHeader>
+              <TableHeader>Stage</TableHeader>
+              <TableHeader>Status</TableHeader>
+              <TableHeader>Days in Stage</TableHeader>
+              <TableHeader>Action</TableHeader>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {paginatedData.map((row) => (
+              <TableRow key={row.id}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center border-2 border-neo-black bg-neo-yellow text-xs font-black uppercase">
+                      {row.name.charAt(0)}
+                    </div>
+                    <div>
+                      <Link href={`/pnc/employees/${row.id}`} className="block font-bold leading-none text-neo-black hover:text-neo-red hover:underline">
+                        {row.name}
+                      </Link>
+                      <span className="mt-0.5 block text-xs text-neo-black/50">{row.email}</span>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>{new Date(row.dateOfJoining).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</TableCell>
+                <TableCell><Badge variant={getStageBadgeVariant(row.stage)}>{row.stage.replace('_', ' ')}</Badge></TableCell>
+                <TableCell><Badge variant={getStatusBadgeVariant(row.status)}>{row.status.replace('_', ' ')}</Badge></TableCell>
+                <TableCell><span className="font-mono font-bold">{row.daysInStage}d</span></TableCell>
+                <TableCell>
+                  <Link href={`/pnc/employees/${row.id}`}>
+                    <Button variant="secondary" size="sm" className="h-8 py-0 px-3 border-2">View</Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
 
       {/* Pagination Controls */}
       {totalPages > 1 && (

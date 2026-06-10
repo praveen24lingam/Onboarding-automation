@@ -1,20 +1,25 @@
-'use client'
-
 import { cn } from '@/lib/utils'
 
-export function Card({ className, children, shadow }: { className?: string; children: React.ReactNode; shadow?: 'sm' | 'md' | 'lg' }) {
-  const shadowClass = shadow === 'lg' ? 'shadow-lg' : shadow === 'sm' ? 'shadow-sm' : 'shadow-md'
-  return <div className={cn('border-4 border-swiss-black bg-white', shadowClass, className)}>{children}</div>
+export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn('bg-white rounded-xl border border-gray-200 shadow-sm', className)}>
+      {children}
+    </div>
+  )
 }
 
 export function CardHeader({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn('border-b-4 border-swiss-black px-6 py-4 font-black uppercase tracking-widest', className)}>{children}</div>
+  return (
+    <div className={cn('flex items-center justify-between px-5 py-4 border-b border-gray-100', className)}>
+      {children}
+    </div>
+  )
 }
 
 export function CardBody({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn('p-6', className)}>{children}</div>
+  return <div className={cn('px-5 py-4', className)}>{children}</div>
 }
 
-export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-lg font-black uppercase tracking-widest">{children}</h2>
+export function CardTitle({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <h3 className={cn('text-sm font-semibold text-gray-900', className)}>{children}</h3>
 }

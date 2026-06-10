@@ -47,7 +47,7 @@ export function TopNav({ onMenuToggle, title }: TopNavProps) {
             <p className="text-xs text-swiss-black/50">{user.email}</p>
           </div>
           {user.role && (
-            <Badge variant="accent">{roleLabels[user.role]}</Badge>
+            <Badge variant="violet">{roleLabels[user.role]}</Badge>
           )}
           <Button
             variant="ghost"
