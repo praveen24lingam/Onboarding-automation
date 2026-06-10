@@ -1,0 +1,231 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String           @unique
+  name            String
+  role            String           // PNC | MANAGER | BUDDY | EMPLOYEE
+  isSuperAdmin    Boolean          @default(false) @map("is_super_admin")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz
+
+  employeeProfile          EmployeeProfile?          @relation("UserToProfile")
+  managedEmployees         EmployeeProfile[]         @relation("ManagerToEmployee")
+  buddyEmployees           EmployeeProfile[]         @relation("BuddyToEmployee")
+  submissions              Submission[]
+  approvedGates            ApprovalGate[]
+  notifications            Notification[]
+  auditLogs                AuditLog[]
+  magicLinkTokens          MagicLinkToken[]
+
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model EmployeeProfile {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String           @unique @map("user_id") @db.Uuid
+  dateOfJoining   DateTime         @map("date_of_joining") @db.Date
+  department      String?
+  designation     String?
+  employmentType  String           @default("FULL_TIME") @map("employment_type")
+  managerId       String?          @map("manager_id") @db.Uuid
+  buddyId         String?          @map("buddy_id") @db.Uuid
+  currentStage    String           @default("PRE_BOARDING") @map("current_stage")
+  status          String           @default("ON_TRACK")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user            User             @relation("UserToProfile", fields: [userId], references: [id], onDelete: Restrict)
+  manager         User?            @relation("ManagerToEmployee", fields: [managerId], references: [id], onDelete: SetNull)
+  buddy           User?            @relation("BuddyToEmployee", fields: [buddyId], references: [id], onDelete: SetNull)
+
+  personalDetails EmployeePersonalDetails?
+  onboardingJourney OnboardingJourney?
+  employeeTasks   EmployeeTask[]
+  approvalGates   ApprovalGate[]
+
+  @@index([managerId])
+  @@index([buddyId])
+  @@index([status])
+  @@index([currentStage])
+  @@map("employee_profiles")
+}
+
+model EmployeePersonalDetails {
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeProfileId     String           @unique @map("employee_profile_id") @db.Uuid
+  phone                 String?
+  personalEmail         String?          @map("personal_email")
+  address               String?
+  emergencyContactName  String?          @map("emergency_contact_name")
+  emergencyContactPhone String?          @map("emergency_contact_phone")
+  bankAccountNumber     String?          @map("bank_account_number") // AES-256 encrypted
+  bankIfsc              String?          @map("bank_ifsc")
+  profilePhotoUrl       String?          @map("profile_photo_url")
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  employeeProfile       EmployeeProfile  @relation(fields: [employeeProfileId], references: [id], onDelete: Cascade)
+
+  @@map("employee_personal_details")
+}
+
+model OnboardingJourney {
+  id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeProfileId    String           @unique @map("employee_profile_id") @db.Uuid
+  startedAt            DateTime         @default(now()) @map("started_at") @db.Timestamptz
+  completedAt          DateTime?        @map("completed_at") @db.Timestamptz
+  archivedAt           DateTime?        @map("archived_at") @db.Timestamptz
+  targetCompletionDate DateTime?        @map("target_completion_date") @db.Date
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  employeeProfile      EmployeeProfile  @relation(fields: [employeeProfileId], references: [id], onDelete: Cascade)
+
+  @@map("onboarding_journeys")
+}
+
+model Task {
+  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                   String           @unique
+  title                  String
+  description            String
+  stage                  String
+  sequenceOrder          Int              @map("sequence_order")
+  reviewType             String           @default("MANUAL_REVIEW") @map("review_type")
+  submissionType         String           @default("TEXT") @map("submission_type")
+  dueDaysFromStageStart  Int              @default(7) @map("due_days_from_stage_start")
+  isMandatory            Boolean          @default(true) @map("is_mandatory")
+  isActive               Boolean          @default(true) @map("is_active")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  employeeTasks          EmployeeTask[]
+
+  @@index([stage])
+  @@index([isActive])
+  @@map("tasks")
+}
+
+model EmployeeTask {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeProfileId  String           @map("employee_profile_id") @db.Uuid
+  taskId             String           @map("task_id") @db.Uuid
+  status             String           @default("PENDING")
+  dueDate            DateTime         @map("due_date") @db.Timestamptz
+  stageStartedAt     DateTime         @map("stage_started_at") @db.Timestamptz
+  completedAt        DateTime?        @map("completed_at") @db.Timestamptz
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  employeeProfile    EmployeeProfile  @relation(fields: [employeeProfileId], references: [id], onDelete: Cascade)
+  task               Task             @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  submissions        Submission[]
+
+  @@unique([employeeProfileId, taskId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("employee_tasks")
+}
+
+model Submission {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeTaskId String           @map("employee_task_id") @db.Uuid
+  version        Int              @default(1)
+  isActive       Boolean          @default(true) @map("is_active")
+  reflectionText String?          @map("reflection_text")
+  fileUrl        String?          @map("file_url")
+  linkUrl        String?          @map("link_url")
+  reviewStatus   String           @default("PENDING") @map("review_status")
+  reviewerId     String?          @map("reviewer_id") @db.Uuid
+  reviewedAt     DateTime?        @map("reviewed_at") @db.Timestamptz
+  reviewerNotes  String?          @map("reviewer_notes")
+  submittedAt    DateTime         @default(now()) @map("submitted_at") @db.Timestamptz
+
+  employeeTask   EmployeeTask     @relation(fields: [employeeTaskId], references: [id], onDelete: Cascade)
+  reviewer       User?            @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([employeeTaskId])
+  @@index([reviewStatus])
+  @@index([submittedAt])
+  @@map("submissions")
+}
+
+model ApprovalGate {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeProfileId  String           @map("employee_profile_id") @db.Uuid
+  gateType           String           @map("gate_type")
+  status             String           @default("PENDING")
+  notes              String?
+  reviewedBy         String?          @map("reviewed_by") @db.Uuid
+  reviewedAt         DateTime?        @map("reviewed_at") @db.Timestamptz
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  employeeProfile    EmployeeProfile  @relation(fields: [employeeProfileId], references: [id], onDelete: Cascade)
+  reviewer           User?            @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@unique([employeeProfileId, gateType])
+  @@index([status])
+  @@map("approval_gates")
+}
+
+model Notification {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String           @map("user_id") @db.Uuid
+  type               String
+  title              String
+  body               String?
+  isRead             Boolean          @default(false) @map("is_read")
+  relatedEntityType  String?          @map("related_entity_type")
+  relatedEntityId    String?          @map("related_entity_id") @db.Uuid
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId      String?          @map("actor_id") @db.Uuid
+  action       String
+  entityType   String           @map("entity_type")
+  entityId     String           @map("entity_id") @db.Uuid
+  oldValues    Json?            @map("old_values")
+  newValues    Json?            @map("new_values")
+  reason       String?
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  actor        User?            @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model MagicLinkToken {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  token       String           @unique
+  expiresAt   DateTime         @map("expires_at") @db.Timestamptz
+  consumedAt  DateTime?        @map("consumed_at") @db.Timestamptz
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("magic_link_tokens")
+}
